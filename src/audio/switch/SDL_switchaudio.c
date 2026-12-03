@@ -66,6 +66,11 @@ static bool SWITCHAUDIO_OpenDevice(SDL_AudioDevice *device)
         return SDL_SetError("audoutGetPcmFormat returned unsupported sample format (0x%x)", (int)fmt);
     }
 
+    // audout plays at its own rate (48 kHz) with its own channel count. Report them, so SDL
+    // converts to them, instead of keeping whatever the app asked for.
+    device->spec.freq = (int)audoutGetSampleRate();
+    device->spec.channels = (int)audoutGetChannelCount();
+
     SDL_UpdatedAudioDeviceFormat(device);
 
     int aligned_size = (device->buffer_size + 0xfff) & ~0xfff;
